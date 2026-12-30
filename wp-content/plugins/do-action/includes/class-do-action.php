@@ -2027,7 +2027,7 @@ class Do_Action {
 			return $result;
 		}
 
-		if ( false === strpos( (string) $request->get_route(), 'pll/v1/untranslated-posts' ) ) {
+		if ( false === stripos( (string) $request->get_route(), 'pll/v1/untranslated-posts' ) ) {
 			return $result;
 		}
 

@@ -494,4 +494,33 @@ class Tests_Do_Action_Security extends WP_UnitTestCase {
 			wp_deregister_script( 'do_action-admin' );
 		}
 	}
+
+	/**
+	 * The untranslated posts route needs edit rights.
+	 *
+	 * @return void
+	 */
+	public function test_untranslated_posts_route_requires_edit_rights(): void {
+		add_action(
+			'rest_api_init',
+			static function (): void {
+				register_rest_route(
+					'pll/v1',
+					'/untranslated-posts',
+					array(
+						'methods'             => 'GET',
+						'callback'            => static fn() => array(),
+						'permission_callback' => '__return_true',
+					)
+				);
+			}
+		);
+		$GLOBALS['wp_rest_server'] = null;
+
+		wp_set_current_user( 0 );
+		$this->assertSame( 401, rest_do_request( '/pll/v1/untranslated-posts' )->get_status() );
+
+		wp_set_current_user( self::$administrator_id );
+		$this->assertSame( 200, rest_do_request( '/pll/v1/untranslated-posts' )->get_status() );
+	}
 }
